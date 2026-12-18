@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="robots" content="noindex, nofollow"/>
+<title>BDM · Cassa & Merch</title>
+<link rel="icon" type="image/png" href="images/favicon.png"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Bebas+Neue&display=swap" rel="stylesheet"/>
+<script>
+  try { if (localStorage.getItem('bdm_voto_login')) document.documentElement.classList.add('auto-login'); } catch (e) {}
+</script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  color-scheme:dark;
+  --black:#0d0d0d;--card:#1a1a1a;--card2:#141414;
+  --border:rgba(255,255,255,0.09);--border2:rgba(255,255,255,0.18);
+  --off-white:#f0f0ee;--gray:#9a9a96;--gray2:#6f6f6b;
+  --gold:#c9a84c;--gold-dim:#8a6f2e;
+  --green:#5cc28b;--red:#e86a6a;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--black);color:var(--off-white);min-height:100vh;overflow-x:hidden;font-size:15px}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+.num{font-variant-numeric:tabular-nums}
+.auto-login #login-screen{display:none!important}
+
+/* login */
+#login-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:2rem 16px}
+.login-logo{font-family:'Bebas Neue',sans-serif;font-size:2.4rem;letter-spacing:0.2em}
+.login-sub{font-size:0.72rem;letter-spacing:0.2em;color:var(--gray);text-transform:uppercase;margin:0.3rem 0 2.4rem;text-align:center}
+.login-box{background:var(--card);border:1px solid var(--border);padding:2rem;width:100%;max-width:360px;display:flex;flex-direction:column;gap:0.4rem}
+.login-box label{font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--gray)}
+.login-box input{background:#111;border:1px solid var(--border);padding:0.7rem 0.9rem;margin-bottom:0.8rem;outline:none}
+.login-box input:focus{border-color:var(--gold)}
+.login-error{color:var(--red);font-size:0.82rem;min-height:1.2em;margin-top:0.5rem}
+.back-site{margin-top:1.6rem;font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--gray);text-decoration:none}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:0.4em;cursor:pointer;border:1px solid transparent;letter-spacing:0.1em;text-transform:uppercase;font-size:0.72rem;font-weight:700;padding:0.75rem 1.2rem;min-height:44px;transition:background 0.15s,border-color 0.15s,color 0.15s;text-decoration:none}
+.btn-gold{background:var(--gold);color:#111}
+.btn-gold:hover{background:#d8b85c}
+.btn-gold:disabled{background:var(--gold-dim);color:#3a3a38;cursor:not-allowed}
+.btn-outline{background:transparent;border-color:var(--border2);color:var(--off-white)}
+.btn-outline:hover{border-color:rgba(255,255,255,0.45)}
+.btn-ghost{background:transparent;color:var(--gray);padding:0.5rem 0.7rem;min-height:36px}
+.btn-ghost:hover{color:var(--off-white)}
+.btn-danger{background:transparent;border-color:rgba(232,106,106,0.5);color:var(--red)}
+.btn-sm{padding:0.4rem 0.75rem;min-height:34px;font-size:0.66rem}
+
+/* app */
+#app{max-width:880px;margin:0 auto;padding:1rem 16px 5rem}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:0.8rem;padding:0.6rem 0 1rem;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;gap:0.15rem}
+.brand-title{font-family:'Bebas Neue',sans-serif;font-size:1.7rem;letter-spacing:0.12em;line-height:1}
+.brand-user{font-size:0.72rem;color:var(--gray);letter-spacing:0.06em;display:flex;gap:0.6rem;align-items:center;flex-wrap:wrap}
+.top-actions{display:flex;gap:0.5rem}
+.sync-pill{display:inline-flex;align-items:center;gap:0.4rem;font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--gray)}
+.sync-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:0.25}50%{opacity:1}}
+
+.tabs{display:flex;border-bottom:1px solid var(--border);margin:0.8rem 0 1.4rem;overflow-x:auto}
+.tab{padding:0.8rem 1.1rem;font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;font-weight:600;cursor:pointer;color:var(--gray);border:none;border-bottom:2px solid transparent;background:none;white-space:nowrap}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+
+.section{margin-bottom:2rem}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;margin-bottom:0.9rem;flex-wrap:wrap}
+.h2{font-size:0.72rem;letter-spacing:0.22em;text-transform:uppercase;color:var(--gray);font-weight:700}
+.card{background:var(--card);border:1px solid var(--border);padding:1.1rem}
+.muted{color:var(--gray);font-size:0.8rem}
+.note{color:var(--gray2);font-size:0.74rem;line-height:1.5}
+
+/* fields */
+.field{display:flex;flex-direction:column;gap:0.35rem;min-width:0}
+.field label{font-size:0.66rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--gray);font-weight:600}
+.field input,.field select,.field textarea{background:#111;border:1px solid var(--border2);padding:0.65rem 0.75rem;min-height:44px;outline:none;width:100%}
+.field input:focus,.field select:focus{border-color:var(--gold)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.9rem}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0.9rem}
+.seg{display:inline-flex;align-self:flex-start;border:1px solid var(--border2)}
+.seg button{background:none;border:none;padding:0.6rem 1rem;min-height:42px;font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;font-weight:700;color:var(--gray);cursor:pointer}
+.seg button.on{background:var(--off-white);color:#111}
+.seg button.on.out{background:var(--red);color:#111}
+.seg button.on.in{background:var(--green);color:#111}
+
+/* kpi */
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0.7rem}
+.kpi{background:var(--card);border:1px solid var(--border);padding:1rem}
+.kpi-label{font-size:0.64rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--gray);font-weight:600}
+.kpi-val{font-family:'Bebas Neue',sans-serif;font-size:2.2rem;line-height:1.05;margin-top:0.3rem;letter-spacing:0.02em}
+.kpi-sub{font-size:0.72rem;color:var(--gray);margin-top:0.2rem}
+.kpi.result{border-width:2px}
+.kpi.result.pos{border-color:rgba(92,194,139,0.6)}
+.kpi.result.neg{border-color:rgba(232,106,106,0.6)}
+.pos{color:var(--green)}.neg{color:var(--red)}
+.badge{display:inline-block;font-size:0.6rem;letter-spacing:0.12em;text-transform:uppercase;font-weight:700;padding:0.2rem 0.5rem;border:1px solid}
+.badge.pos{border-color:rgba(92,194,139,0.6)}.badge.neg{border-color:rgba(232,106,106,0.6)}
+
+/* category bars */
+.cat-row{display:grid;grid-template-columns:140px minmax(0,1fr) 92px;gap:0.8rem;align-items:center;padding:0.45rem 0;border-bottom:1px solid var(--border)}
+.cat-name{font-size:0.82rem}
+.cat-track{height:8px;background:rgba(255,255,255,0.06);position:relative}
+.cat-fill{position:absolute;top:0;bottom:0;left:0}
+.cat-fill.in{background:var(--green)}.cat-fill.out{background:var(--red)}
+.cat-val{text-align:right;font-size:0.85rem}
+
+/* lists */
+.list{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0.8rem;align-items:center;padding:0.75rem 0.2rem;border-bottom:1px solid var(--border)}
+.row-btn{background:none;border:none;text-align:left;cursor:pointer;width:100%}
+.row-btn:hover{background:rgba(255,255,255,0.03)}
+.row-title{font-size:0.9rem;line-height:1.35}
+.row-meta{font-size:0.72rem;color:var(--gray);margin-top:0.2rem;display:flex;gap:0.5rem;flex-wrap:wrap}
+.row-amt{font-size:0.95rem;font-weight:700;text-align:right;white-space:nowrap}
+.chip{display:inline-block;font-size:0.62rem;letter-spacing:0.08em;text-transform:uppercase;padding:0.1rem 0.45rem;border:1px solid var(--border2);color:var(--gray)}
+.filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0.7rem;margin-bottom:1rem}
+
+/* stock */
+.stock-wrap{overflow-x:auto}
+table.stock{border-collapse:collapse;width:100%}
+table.stock tr.tot td{border-bottom:none;font-size:1.25rem}
+table.stock th,table.stock td{padding:0.6rem 0.4rem;text-align:center;border-bottom:1px solid var(--border)}
+table.stock th{font-size:0.64rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--gray);font-weight:600}
+table.stock td:first-child,table.stock th:first-child{text-align:left}
+table.stock td{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;line-height:1}
+table.stock td.zero{color:var(--gray2)}
+table.stock td.low{color:var(--gold)}
+table.stock td.tname{font-family:'Inter',sans-serif;font-size:0.85rem;font-weight:600}
+table.stock tr.tot td{color:var(--gray)}
+
+/* sell */
+.sizes{display:flex;flex-wrap:wrap;gap:0.5rem}
+.size{min-width:66px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#111;border:1px solid var(--border2);cursor:pointer;padding:0.35rem 0.6rem}
+.size:hover:not(:disabled){border-color:var(--gold)}
+.size b{font-size:0.95rem}
+.size span{font-size:0.64rem;color:var(--gray);margin-top:0.1rem}
+.size:disabled{opacity:0.32;cursor:not-allowed}
+.cart{display:flex;flex-direction:column;gap:0.4rem;margin-top:1rem}
+.cart-line{display:flex;align-items:center;justify-content:space-between;gap:0.7rem;background:var(--card2);border:1px solid var(--border);padding:0.5rem 0.7rem}
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--border2)}
+.stepper button{background:none;border:none;width:40px;height:40px;cursor:pointer;font-size:1.1rem;color:var(--off-white)}
+.stepper span{min-width:28px;text-align:center;font-weight:700}
+.sell-total{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:0.03em}
+.check{display:flex;align-items:center;gap:0.6rem;font-size:0.88rem;cursor:pointer;min-height:44px}
+.check input{width:20px;height:20px;accent-color:var(--gold)}
+
+/* toast + modal */
+#toast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%) translateY(20px);background:var(--off-white);color:#111;font-weight:700;font-size:0.8rem;padding:0.7rem 1.1rem;opacity:0;pointer-events:none;transition:all 0.25s;z-index:50;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.err{background:var(--red)}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);display:flex;align-items:flex-end;justify-content:center;z-index:40;padding:0}
+.sheet{background:var(--card);border-top:2px solid var(--gold);width:100%;max-width:640px;max-height:92vh;overflow-y:auto;padding:1.3rem 16px 1.6rem;display:flex;flex-direction:column;gap:0.9rem}
+@media(min-width:700px){.overlay{align-items:center}.sheet{border:1px solid var(--border2);border-top:2px solid var(--gold)}}
+.sheet-head{display:flex;align-items:center;justify-content:space-between}
+.sheet-title{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:0.06em}
+.sheet-actions{display:flex;gap:0.6rem;justify-content:space-between;flex-wrap:wrap;margin-top:0.4rem}
+.empty{padding:1.2rem 0;color:var(--gray);font-size:0.85rem}
+.error-banner{background:rgba(232,106,106,0.12);border:1px solid var(--red);color:var(--red);padding:0.8rem 1rem;font-size:0.82rem;margin-bottom:1rem}
+
+@media(max-width:600px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi.result{grid-column:1 / -1}
+  .grid3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .filters .field:first-child{grid-column:1 / -1}
+  .cat-row{grid-template-columns:110px minmax(0,1fr) 84px}
+  .kpi-val{font-size:1.9rem}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-logo">BDM</div>
+  <div class="login-sub">Backstage · Cassa & Merch</div>
+  <form class="login-box" id="login-form">
+    <label for="inp-user">Email</label>
+    <input type="email" id="inp-user" autocomplete="username" required/>
+    <label for="inp-pass">Password</label>
+    <input type="password" id="inp-pass" autocomplete="current-password" required/>
+    <button class="btn btn-gold" id="login-btn" type="submit">Entra</button>
+    <div class="login-error" id="login-error" role="alert"></div>
+  </form>
+  <a href="index.html" class="back-site">← Torna al sito</a>
+</div>
+
+<div id="app" hidden>
+  <header class="top">
+    <div class="brand">
+      <span class="brand-title">Cassa & Merch</span>
+      <span class="brand-user"><span id="who"></span><span class="sync-pill" id="sync" hidden><span class="sync-dot"></span><span id="sync-text">Aggiornamento…</span></span></span>
+    </div>
+    <div class="top-actions">
+      <a href="backstage.html" class="btn btn-outline btn-sm">← Backstage</a>
+      <button class="btn btn-outline btn-sm" id="logout" type="button">Esci</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab" data-tab="riepilogo" id="tab-riepilogo" type="button">Riepilogo</button>
+    <button class="tab" data-tab="movimenti" id="tab-movimenti" type="button">Movimenti</button>
+    <button class="tab" data-tab="merch" id="tab-merch" type="button">Merch</button>
+  </nav>
+
+  <div id="load-error" class="error-banner" hidden></div>
+
+  <!-- RIEPILOGO -->
+  <section id="panel-riepilogo" hidden>
+    <div class="section">
+      <div class="field" style="max-width:420px;margin-bottom:1rem">
+        <label for="sum-event">Evento</label>
+        <select id="sum-event"></select>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><div class="kpi-label">Entrate</div><div class="kpi-val num pos" id="k-in">–</div></div>
+        <div class="kpi"><div class="kpi-label">Uscite</div><div class="kpi-val num neg" id="k-out">–</div></div>
+        <div class="kpi result" id="k-res-box"><div class="kpi-label" id="k-res-label">Risultato</div><div class="kpi-val num" id="k-res">–</div><div class="kpi-sub" id="k-res-sub"></div></div>
+      </div>
+      <p class="note" style="margin-top:0.6rem">I giroconti (soldi spostati tra noi) non contano né come entrate né come uscite.</p>
+    </div>
+    <div class="section">
+      <div class="section-head"><span class="h2">Per categoria</span></div>
+      <div id="cat-list"></div>
+    </div>
+    <div class="section" id="sum-merch-box">
+      <div class="section-head"><span class="h2">Merch in questo evento</span></div>
+      <div class="card" id="sum-merch"></div>
+    </div>
+    <div class="section" id="people-box">
+      <div class="section-head"><span class="h2">Chi tiene i soldi</span><span class="muted">tutti i movimenti, giroconti compresi</span></div>
+      <div id="people-list"></div>
+    </div>
+    <div class="section">
+      <div class="section-head"><span class="h2">Movimenti</span><button class="btn btn-ghost btn-sm" type="button" id="sum-all">Vedi tutti →</button></div>
+      <div class="list" id="sum-movs"></div>
+    </div>
+  </section>
+
+  <!-- MOVIMENTI -->
+  <section id="panel-movimenti" hidden>
+    <div class="section-head">
+      <span class="h2">Entrate e uscite</span>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+        <button class="btn btn-outline btn-sm" type="button" id="new-event" hidden>+ Evento</button>
+        <button class="btn btn-gold btn-sm" type="button" id="new-mov" hidden>+ Movimento</button>
+      </div>
+    </div>
+    <div class="filters">
+      <div class="field"><label for="f-q">Cerca</label><input id="f-q" type="search" placeholder="es. sala prove"/></div>
+      <div class="field"><label for="f-event">Evento</label><select id="f-event"></select></div>
+      <div class="field"><label for="f-cat">Categoria</label><select id="f-cat"></select></div>
+    </div>
+    <div class="muted" id="f-tot" style="margin-bottom:0.4rem"></div>
+    <div class="list" id="mov-list"></div>
+  </section>
+
+  <!-- MERCH -->
+  <section id="panel-merch" hidden>
+    <div class="section">
+      <div class="section-head"><span class="h2">Magliette in magazzino</span><span class="muted num" id="stock-total"></span></div>
+      <div class="card stock-wrap"><table class="stock" id="stock-table"></table></div>
+      <p class="note" style="margin-top:0.5rem"><span id="stock-empty"></span> In oro le taglie quasi finite (2 o meno).</p>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><span class="h2">Registra</span>
+        <div class="seg" role="group" aria-label="Tipo di operazione">
+          <button type="button" id="mode-sale" class="on">Vendita</button>
+          <button type="button" id="mode-gift">Regalo</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="field" style="margin-bottom:0.9rem">
+          <label>Maglietta</label>
+          <div class="seg" role="group" aria-label="Modello" id="tipo-seg"></div>
+        </div>
+        <div class="field">
+          <label>Tocca la taglia per aggiungerla</label>
+          <div class="sizes" id="sizes"></div>
+        </div>
+        <div class="cart" id="cart"></div>
+        <div id="sell-details" hidden>
+          <div class="grid2" style="margin-top:1rem">
+            <div class="field" id="price-field"><label for="s-price">Prezzo cad. (€)</label><input id="s-price" type="number" inputmode="decimal" min="0" step="0.5"/></div>
+            <div class="field" id="cashier-field"><label for="s-cashier">Soldi a</label><select id="s-cashier"></select></div>
+            <div class="field"><label for="s-name">A chi (facoltativo)</label><input id="s-name" type="text" placeholder="Nome"/></div>
+            <div class="field"><label for="s-event">Evento</label><select id="s-event"></select></div>
+          </div>
+          <label class="check" style="margin-top:0.6rem"><input type="checkbox" id="s-delivered" checked/> Già consegnata</label>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-top:0.6rem;flex-wrap:wrap">
+            <span class="sell-total num" id="sell-total"></span>
+            <button class="btn btn-gold" type="button" id="sell-btn">Registra vendita</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="todeliver-box">
+      <div class="section-head"><span class="h2">Da consegnare</span></div>
+      <div class="list" id="todeliver"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><span class="h2">Riepilogo merch</span></div>
+      <div class="kpis" id="merch-kpis"></div>
+      <p class="note" id="merch-note" style="margin-top:0.6rem"></p>
+      <div id="merch-events" style="margin-top:1rem"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><span class="h2">Ultime operazioni</span>
+        <button class="btn btn-outline btn-sm" type="button" id="new-stock" hidden>+ Nuova stampa / rettifica</button>
+      </div>
+      <div class="list" id="merch-log"></div>
+    </div>
+  </section>
+</div>
+
+<!-- Movimento -->
+<div class="overlay" id="mov-sheet" hidden>
+  <form class="sheet" id="mov-form">
+    <div class="sheet-head"><span class="sheet-title" id="mov-title">Nuovo movimento</span><button type="button" class="btn btn-ghost" data-close aria-label="Chiudi">✕</button></div>
+    <div class="seg" role="group" aria-label="Entrata o uscita"><button type="button" id="mv-in" class="in">Entrata</button><button type="button" id="mv-out" class="out">Uscita</button></div>
+    <div class="grid2">
+      <div class="field"><label for="mv-amount">Importo (€)</label><input id="mv-amount" type="number" inputmode="decimal" min="0" step="0.01" required/></div>
+      <div class="field"><label for="mv-date">Data</label><input id="mv-date" type="date" required/></div>
+    </div>
+    <div class="field"><label for="mv-desc">Descrizione</label><input id="mv-desc" type="text" maxlength="200" required/></div>
+    <div class="grid2">
+      <div class="field"><label for="mv-cat">Categoria</label><select id="mv-cat"></select></div>
+      <div class="field"><label for="mv-who" id="mv-who-label">Chi ha incassato</label><select id="mv-who"></select></div>
+    </div>
+    <div class="field"><label for="mv-event">Evento</label><select id="mv-event"></select></div>
+    <p class="note" id="mv-merch-note" hidden>Questo incasso viene da una vendita di merch: per annullarlo usa "Annulla" nelle operazioni merch.</p>
+    <div class="sheet-actions">
+      <button type="button" class="btn btn-danger" id="mv-delete" hidden>Elimina</button>
+      <span></span>
+      <button type="submit" class="btn btn-gold" id="mv-save">Salva</button>
+    </div>
+  </form>
+</div>
+
+<!-- Evento -->
+<div class="overlay" id="ev-sheet" hidden>
+  <form class="sheet" id="ev-form">
+    <div class="sheet-head"><span class="sheet-title">Nuovo evento</span><button type="button" class="btn btn-ghost" data-close aria-label="Chiudi">✕</button></div>
+    <div class="field"><label for="ev-name">Nome</label><input id="ev-name" type="text" maxlength="80" placeholder="es. Live @ C.I.Q." required/></div>
+    <div class="field"><label for="ev-date">Data</label><input id="ev-date" type="date" required/></div>
+    <div class="sheet-actions"><span></span><button type="submit" class="btn btn-gold">Crea evento</button></div>
+  </form>
+</div>
+
+<!-- Stampa / rettifica -->
+<div class="overlay" id="stock-sheet" hidden>
+  <form class="sheet" id="stock-form">
+    <div class="sheet-head"><span class="sheet-title">Magazzino</span><button type="button" class="btn btn-ghost" data-close aria-label="Chiudi">✕</button></div>
+    <div class="seg" role="group" aria-label="Tipo"><button type="button" id="st-load" class="on">Nuova stampa</button><button type="button" id="st-fix">Rettifica</button></div>
+    <p class="note" id="st-help">Aggiunge magliette al magazzino. Se la stampa è costata qualcosa, il costo entra in cassa come uscita.</p>
+    <div class="field"><label>Maglietta</label><div class="seg" id="st-tipo"></div></div>
+    <div class="grid3" id="st-sizes"></div>
+    <div class="grid2" id="st-cost-row">
+      <div class="field"><label for="st-cost">Costo totale (€)</label><input id="st-cost" type="number" inputmode="decimal" min="0" step="0.01" value="0"/></div>
+      <div class="field"><label for="st-paid">Pagato da</label><select id="st-paid"></select></div>
+    </div>
+    <div class="field"><label for="st-note">Nota</label><input id="st-note" type="text" maxlength="200" placeholder="es. 3ª stampa"/></div>
+    <div class="sheet-actions"><span></span><button type="submit" class="btn btn-gold">Salva</button></div>
+  </form>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// Stesso URL dello script della votazione
+const API_URL = 'https://script.google.com/macros/s/AKfycbzfgUtXqEsqT1WJbnZ0J7Wfbhu3Ic-VkFya-qn7XYZlpU8wK5cxXgrsCC2x0u0UK_Q3/exec';
+const LOGIN_KEY = 'bdm_voto_login';
+const CACHE_KEY = 'bdm_gx_cache';
+const TAB_KEY = 'bdm_gx_tab';
+
+const $ = (id) => document.getElementById(id);
+const eur = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' });
+const fmt = (n) => eur.format(n || 0);
+const fmtSigned = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + eur.format(Math.abs(n || 0));
+const fmtDate = (s) => { if (!s) return ''; const [y, m, d] = s.split('-'); return `${d}/${m}/${y}`; };
+const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+let creds = null;
+let D = null;            // stato dal server
+let tab = 'riepilogo';
+let mode = 'vendita';    // vendita | regalo
+let tipo = 'Logo';
+let cart = [];           // [{tipo,taglia,qty}]
+let busy = false;
+
+// ── API ──
+async function api(action, extra = {}) {
+  let data;
+  try {
+    const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action, email: creds.email, password: creds.pass, ...extra }) });
+    data = await res.json();
+  } catch (e) { throw { code: 'network' }; }
+  if (!data.ok) throw { code: data.error || 'server', message: data.message };
+  return data;
+}
+
+function toast(msg, err) {
+  const t = $('toast');
+  t.textContent = msg; t.classList.toggle('err', !!err); t.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), err ? 4200 : 2200);
+}
+function errMsg(e) {
+  if (e.code === 'network') return 'Connessione assente o lenta: niente è stato salvato. Riprova.';
+  if (e.code === 'stock') return 'Non ci sono abbastanza magliette: ' + (e.message || '');
+  if (e.code === 'forbidden') return 'Il tuo account non può fare questa operazione.';
+  return 'Errore del server: niente è stato salvato. Riprova o avvisa Mirco.';
+}
+
+// ── login ──
+function loadLogin() { try { return JSON.parse(localStorage.getItem(LOGIN_KEY) || 'null'); } catch (e) { return null; } }
+function saveLogin(c) { try { localStorage.setItem(LOGIN_KEY, JSON.stringify(c)); } catch (e) {} }
+function clearAll() { try { localStorage.removeItem(LOGIN_KEY); localStorage.removeItem(CACHE_KEY); localStorage.removeItem('bdm_voto_cache'); } catch (e) {} }
+
+function showLogin(msg) {
+  document.documentElement.classList.remove('auto-login');
+  $('app').hidden = true; $('login-screen').hidden = false;
+  $('login-error').textContent = msg || '';
+}
+
+$('login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  creds = { email: $('inp-user').value.trim().toLowerCase(), pass: $('inp-pass').value };
+  $('login-btn').disabled = true; $('login-btn').textContent = 'Accesso…';
+  try {
+    const d = await api('gx_load');
+    saveLogin(creds);
+    setData(d);
+    openApp();
+  } catch (err) {
+    showLogin(err.code === 'auth' ? 'Email o password errati.' : 'Non riesco a contattare il server. Riprova.');
+  } finally { $('login-btn').disabled = false; $('login-btn').textContent = 'Entra'; }
+});
+
+$('logout').addEventListener('click', () => { clearAll(); creds = null; D = null; showLogin(''); $('inp-pass').value = ''; });
+
+function setSync(text) { $('sync').hidden = !text; if (text) $('sync-text').textContent = text; }
+
+function setData(d) {
+  D = d;
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify({ email: creds.email, d })); } catch (e) {}
+  render();
+}
+
+function openApp() {
+  document.documentElement.classList.remove('auto-login');
+  $('login-screen').hidden = true; $('app').hidden = false;
+  let t = tab; try { t = sessionStorage.getItem(TAB_KEY) || tab; } catch (e) {}
+  if (!D.perms.cassaRead) t = 'merch';
+  showTab(t);
+}
+
+// ── tabs ──
+document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+function showTab(t) {
+  if (D && !D.perms.cassaRead) t = 'merch';
+  tab = t; try { sessionStorage.setItem(TAB_KEY, t); } catch (e) {}
+  ['riepilogo', 'movimenti', 'merch'].forEach((x) => { $('panel-' + x).hidden = x !== t; $('tab-' + x).classList.toggle('active', x === t); });
+  window.scrollTo(0, 0);
+}
+
+// ── derived ──
+const evById = () => Object.fromEntries((D.events || []).map((e) => [e.id, e]));
+const evLabel = (e) => e ? `${e.nome} · ${fmtDate(e.data)}` : '';
+const sortedEvents = () => [...(D.events || [])].sort((a, b) => b.data.localeCompare(a.data));
+function stock() {
+  const s = {};
+  (D.merch || []).forEach((m) => { const k = m.tipo + '|' + m.taglia; s[k] = (s[k] || 0) + m.qty; });
+  return s;
+}
+function defaultEventId() {
+  // evento di oggi o dei prossimi/ultimi 2 giorni
+  const t = new Date(todayStr()).getTime();
+  let best = '', bestDiff = Infinity;
+  (D.events || []).forEach((e) => { const diff = Math.abs(new Date(e.data).getTime() - t) / 864e5; if (diff <= 2 && diff < bestDiff) { best = e.id; bestDiff = diff; } });
+  return best;
+}
+function fillSelect(sel, items, value, extra) {
+  const html = (extra || []).concat(items).map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
+  sel.innerHTML = html;
+  if (value !== undefined && [...sel.options].some((o) => o.value === value)) sel.value = value;
+}
+
+// ── render ──
+function render() {
+  if (!D) return;
+  const p = D.perms;
+  $('who').textContent = D.me.name + (p.cassaWrite ? ' · gestione' : p.cassaRead ? '' : ' · merch');
+  $('tab-riepilogo').hidden = !p.cassaRead;
+  $('tab-movimenti').hidden = !p.cassaRead;
+  $('new-mov').hidden = !p.cassaWrite;
+  $('new-event').hidden = !p.cassaWrite;
+  $('new-stock').hidden = !p.merchAdmin;
+  if (p.cassaRead) { renderSummary(); renderMovs(); }
+  renderMerch();
+}
+
+// Riepilogo
+function evSelectItems() { return sortedEvents().map((e) => [e.id, evLabel(e)]); }
+function renderSummary() {
+  const sel = $('sum-event');
+  const keep = sel.value || '__all';
+  fillSelect(sel, evSelectItems(), keep, [['__all', 'Tutti i movimenti'], ['__none', 'Senza evento']]);
+  const ev = sel.value;
+  const movs = D.movimenti.filter((m) => ev === '__all' ? true : ev === '__none' ? !m.eventoId : m.eventoId === ev);
+  const real = movs.filter((m) => m.categoria !== 'Giroconto');
+  const inn = real.filter((m) => m.importo > 0).reduce((a, m) => a + m.importo, 0);
+  const out = real.filter((m) => m.importo < 0).reduce((a, m) => a - m.importo, 0);
+  const res = Math.round((inn - out) * 100) / 100;
+  $('k-in').textContent = fmt(inn);
+  $('k-out').textContent = fmt(out);
+  $('k-res').textContent = fmtSigned(res);
+  $('k-res').className = 'kpi-val num ' + (res >= 0 ? 'pos' : 'neg');
+  $('k-res-box').className = 'kpi result ' + (res >= 0 ? 'pos' : 'neg');
+  const isEvent = ev !== '__all' && ev !== '__none';
+  $('k-res-label').textContent = isEvent ? 'Risultato evento' : ev === '__all' ? 'Saldo' : 'Risultato';
+  $('k-res-sub').innerHTML = isEvent ? `<span class="badge ${res >= 0 ? 'pos' : 'neg'}">${res >= 0 ? 'Sopra' : 'Sotto'}</span>` : '';
+
+  // per categoria
+  const cats = {};
+  real.forEach((m) => { const c = cats[m.categoria] || (cats[m.categoria] = { in: 0, out: 0 }); if (m.importo > 0) c.in += m.importo; else c.out -= m.importo; });
+  const rows = Object.entries(cats).map(([c, v]) => ({ c, net: v.in - v.out, ...v })).sort((a, b) => b.net - a.net);
+  const max = Math.max(1, ...rows.map((r) => Math.abs(r.net)));
+  $('cat-list').innerHTML = rows.length ? rows.map((r) => `
+    <div class="cat-row"><span class="cat-name">${esc(r.c)}</span>
+      <div class="cat-track"><div class="cat-fill ${r.net >= 0 ? 'in' : 'out'}" style="width:${(Math.abs(r.net) / max * 100).toFixed(1)}%"></div></div>
+      <span class="cat-val num ${r.net >= 0 ? 'pos' : 'neg'}">${fmtSigned(r.net)}</span></div>`).join('')
+    : '<div class="empty">Nessun movimento.</div>';
+
+  // merch dell'evento
+  $('sum-merch-box').hidden = !isEvent;
+  if (isEvent) {
+    const mm = D.merch.filter((m) => m.eventoId === ev);
+    const sold = -mm.filter((m) => m.causale === 'vendita').reduce((a, m) => a + m.qty, 0);
+    const gift = -mm.filter((m) => m.causale === 'regalo').reduce((a, m) => a + m.qty, 0);
+    const inc = movs.filter((m) => m.categoria === 'Merch' && m.importo > 0).reduce((a, m) => a + m.importo, 0);
+    $('sum-merch').innerHTML = `<div class="grid3">
+      <div><div class="kpi-label">Incasso merch</div><div class="kpi-val num pos">${fmt(inc)}</div></div>
+      <div><div class="kpi-label">Vendute</div><div class="kpi-val num">${sold}</div></div>
+      <div><div class="kpi-label">Regalate</div><div class="kpi-val num">${gift}</div></div></div>
+      <p class="note" style="margin-top:0.5rem">Il numero di magliette vendute è contato solo per le vendite registrate da qui; per i concerti passati c'è solo l'incasso.</p>`;
+  }
+
+  // chi tiene i soldi
+  $('people-box').hidden = ev !== '__all';
+  const ppl = {};
+  D.movimenti.forEach((m) => { ppl[m.chi] = (ppl[m.chi] || 0) + m.importo; });
+  const pr = Object.entries(ppl).filter(([, v]) => Math.abs(v) >= 0.005).sort((a, b) => b[1] - a[1]);
+  $('people-list').innerHTML = pr.length ? pr.map(([n, v]) => `<div class="row"><span class="row-title">${esc(n)}</span><span class="row-amt num ${v >= 0 ? '' : 'neg'}">${fmt(v)}</span></div>`).join('')
+    : '<div class="empty">Tutti a zero.</div>';
+
+  // ultimi movimenti
+  const last = [...movs].sort(byDateDesc).slice(0, 6);
+  $('sum-movs').innerHTML = last.length ? last.map(movRow).join('') : '<div class="empty">Nessun movimento.</div>';
+  bindMovRows($('sum-movs'));
+}
+$('sum-event').addEventListener('change', renderSummary);
+$('sum-all').addEventListener('click', () => { $('f-event').value = $('sum-event').value; renderMovs(); showTab('movimenti'); });
+
+function byDateDesc(a, b) { return b.data.localeCompare(a.data) || (b.id > a.id ? 1 : -1); }
+function movRow(m) {
+  const e = evById()[m.eventoId];
+  return `<button type="button" class="row row-btn" data-mov="${esc(m.id)}">
+    <div><div class="row-title">${esc(m.descrizione || m.categoria)}</div>
+    <div class="row-meta"><span>${fmtDate(m.data)}</span><span class="chip">${esc(m.categoria)}</span><span>${esc(m.chi)}</span>${e ? `<span>${esc(e.nome)} ${esc(fmtDate(e.data))}</span>` : ''}</div></div>
+    <span class="row-amt num ${m.categoria === 'Giroconto' ? '' : m.importo >= 0 ? 'pos' : 'neg'}">${fmtSigned(m.importo)}</span></button>`;
+}
+function bindMovRows(root) {
+  root.querySelectorAll('[data-mov]').forEach((b) => b.addEventListener('click', () => { if (D.perms.cassaWrite) openMov(b.dataset.mov); }));
+}
+
+// Movimenti
+function renderMovs() {
+  const fe = $('f-event'), fc = $('f-cat');
+  fillSelect(fe, evSelectItems(), fe.value || '__all', [['__all', 'Tutti'], ['__none', 'Senza evento']]);
+  fillSelect(fc, D.categories.map((c) => [c, c]), fc.value || '__all', [['__all', 'Tutte']]);
+  const q = $('f-q').value.trim().toLowerCase();
+  const list = D.movimenti.filter((m) =>
+    (fe.value === '__all' || (fe.value === '__none' ? !m.eventoId : m.eventoId === fe.value)) &&
+    (fc.value === '__all' || m.categoria === fc.value) &&
+    (!q || (m.descrizione + ' ' + m.chi + ' ' + m.categoria).toLowerCase().includes(q))
+  ).sort(byDateDesc);
+  const tot = list.filter((m) => m.categoria !== 'Giroconto').reduce((a, m) => a + m.importo, 0);
+  $('f-tot').textContent = `${list.length} moviment${list.length === 1 ? 'o' : 'i'} · totale ${fmtSigned(Math.round(tot * 100) / 100)}`;
+  $('mov-list').innerHTML = list.length ? list.map(movRow).join('') : '<div class="empty">Nessun movimento con questi filtri.</div>';
+  bindMovRows($('mov-list'));
+}
+['f-event', 'f-cat'].forEach((id) => $(id).addEventListener('change', renderMovs));
+$('f-q').addEventListener('input', renderMovs);
+
+// sheet movimento
+let movSign = 1, editingId = null;
+function setSign(s) {
+  movSign = s;
+  $('mv-in').classList.toggle('on', s > 0); $('mv-out').classList.toggle('on', s < 0);
+  $('mv-who-label').textContent = s > 0 ? 'Chi ha incassato' : 'Chi ha pagato';
+}
+$('mv-in').addEventListener('click', () => setSign(1));
+$('mv-out').addEventListener('click', () => setSign(-1));
+function openMov(id) {
+  const m = id ? D.movimenti.find((x) => x.id === id) : null;
+  editingId = m ? m.id : null;
+  $('mov-title').textContent = m ? 'Modifica movimento' : 'Nuovo movimento';
+  fillSelect($('mv-cat'), D.categories.map((c) => [c, c]), m ? m.categoria : 'Altro');
+  fillSelect($('mv-who'), D.people.map((p) => [p, p]), m ? m.chi : D.me.chi);
+  fillSelect($('mv-event'), evSelectItems(), m ? m.eventoId : defaultEventId(), [['', 'Nessun evento']]);
+  $('mv-amount').value = m ? Math.abs(m.importo) : '';
+  $('mv-date').value = m ? m.data : todayStr();
+  $('mv-desc').value = m ? m.descrizione : '';
+  setSign(m ? (m.importo >= 0 ? 1 : -1) : -1);
+  $('mv-delete').hidden = !m || !!m.merchId;
+  $('mv-merch-note').hidden = !(m && m.merchId);
+  $('mov-sheet').hidden = false;
+  setTimeout(() => $('mv-amount').focus(), 50);
+}
+$('new-mov').addEventListener('click', () => openMov(null));
+$('mov-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const amount = Number($('mv-amount').value);
+  if (!(amount > 0)) { toast('Inserisci un importo maggiore di zero.', true); return; }
+  await run(() => api('gx_save_mov', { mov: {
+    id: editingId || undefined, data: $('mv-date').value, descrizione: $('mv-desc').value.trim(),
+    categoria: $('mv-cat').value, importo: movSign * amount, chi: $('mv-who').value, eventoId: $('mv-event').value,
+  } }), 'Movimento salvato', () => { $('mov-sheet').hidden = true; });
+});
+$('mv-delete').addEventListener('click', async () => {
+  if (!editingId) return;
+  const b = $('mv-delete');
+  if (b.dataset.confirm !== '1') { b.dataset.confirm = '1'; b.textContent = 'Conferma eliminazione'; setTimeout(() => { b.dataset.confirm = ''; b.textContent = 'Elimina'; }, 4000); return; }
+  b.dataset.confirm = ''; b.textContent = 'Elimina';
+  await run(() => api('gx_delete_mov', { id: editingId }), 'Movimento eliminato', () => { $('mov-sheet').hidden = true; });
+});
+
+// sheet evento
+$('new-event').addEventListener('click', () => { $('ev-name').value = ''; $('ev-date').value = todayStr(); $('ev-sheet').hidden = false; });
+$('ev-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  await run(() => api('gx_save_event', { event: { nome: $('ev-name').value.trim(), data: $('ev-date').value } }), 'Evento creato', () => { $('ev-sheet').hidden = true; });
+});
+
+document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => { b.closest('.overlay').hidden = true; }));
+document.querySelectorAll('.overlay').forEach((o) => o.addEventListener('click', (e) => { if (e.target === o) o.hidden = true; }));
+
+// ── MERCH ──
+function renderMerch() {
+  const s = stock();
+  const taglie = D.taglie;
+  const total = Object.values(s).reduce((a, b) => a + b, 0);
+  $('stock-total').textContent = `${total} in tutto`;
+  // una riga per taglia (si legge bene anche sul telefono); taglie a zero ovunque raggruppate in fondo
+  const head = `<tr><th>Taglia</th>${D.tipi.map((tp) => `<th>${tp}</th>`).join('')}<th>Tot.</th></tr>`;
+  const cell = (n) => `<td class="num ${n === 0 ? 'zero' : n <= 2 ? 'low' : ''}">${n || '–'}</td>`;
+  const active = taglie.filter((t) => D.tipi.some((tp) => (s[tp + '|' + t] || 0) !== 0));
+  const empty = taglie.filter((t) => !active.includes(t));
+  const body = active.map((t) => `<tr><td class="tname">${t}</td>${D.tipi.map((tp) => cell(s[tp + '|' + t] || 0)).join('')}<td class="num">${D.tipi.reduce((a, tp) => a + (s[tp + '|' + t] || 0), 0)}</td></tr>`).join('');
+  const tots = `<tr class="tot"><td class="tname">Totale</td>${D.tipi.map((tp) => `<td class="num">${taglie.reduce((a, t) => a + (s[tp + '|' + t] || 0), 0)}</td>`).join('')}<td class="num">${total}</td></tr>`;
+  $('stock-table').innerHTML = head + body + tots;
+  $('stock-empty').textContent = empty.length ? 'Nessuna maglietta in: ' + empty.join(', ') + '.' : '';
+
+  // vendita
+  $('tipo-seg').innerHTML = D.tipi.map((t) => `<button type="button" data-tipo="${t}" class="${t === tipo ? 'on' : ''}">${t}</button>`).join('');
+  $('tipo-seg').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { tipo = b.dataset.tipo; renderMerch(); }));
+  const inCart = (tp, tg) => cart.filter((c) => c.tipo === tp && c.taglia === tg).reduce((a, c) => a + c.qty, 0);
+  $('sizes').innerHTML = taglie.map((t) => {
+    const left = (s[tipo + '|' + t] || 0) - inCart(tipo, t);
+    return `<button type="button" class="size" data-size="${t}" ${left <= 0 ? 'disabled' : ''}><b>${t}</b><span>${left > 0 ? left + ' rim.' : 'finite'}</span></button>`;
+  }).join('');
+  $('sizes').querySelectorAll('[data-size]').forEach((b) => b.addEventListener('click', () => addToCart(tipo, b.dataset.size)));
+  renderCart();
+
+  // da consegnare
+  const todo = D.merch.filter((m) => (m.causale === 'vendita' || m.causale === 'regalo') && !m.consegnata);
+  $('todeliver-box').hidden = !todo.length;
+  $('todeliver').innerHTML = todo.map((m) => `<div class="row"><div><div class="row-title">${esc(m.nome || 'Senza nome')} · ${-m.qty}× ${esc(m.tipo)} ${esc(m.taglia)}</div>
+    <div class="row-meta"><span>${fmtDate(m.data)}</span><span class="chip">${m.causale}</span></div></div>
+    <button type="button" class="btn btn-outline btn-sm" data-deliver="${esc(m.id)}">Consegnata ✓</button></div>`).join('');
+  $('todeliver').querySelectorAll('[data-deliver]').forEach((b) => b.addEventListener('click', () => run(() => api('gx_deliver', { id: b.dataset.deliver, value: true }), 'Segnata come consegnata')));
+
+  renderMerchSummary(s, total);
+  renderMerchLog();
+}
+
+function addToCart(tp, tg) {
+  const s = stock();
+  const have = (s[tp + '|' + tg] || 0) - cart.filter((c) => c.tipo === tp && c.taglia === tg).reduce((a, c) => a + c.qty, 0);
+  if (have <= 0) return;
+  const line = cart.find((c) => c.tipo === tp && c.taglia === tg);
+  if (line) line.qty++; else cart.push({ tipo: tp, taglia: tg, qty: 1 });
+  renderMerch();
+}
+function renderCart() {
+  const s = stock();
+  $('cart').innerHTML = cart.map((c, i) => {
+    const max = s[c.tipo + '|' + c.taglia] || 0;
+    return `<div class="cart-line"><span><b>${esc(c.tipo)}</b> ${esc(c.taglia)}</span>
+      <span class="stepper"><button type="button" data-dec="${i}" aria-label="Una in meno">−</button><span class="num">${c.qty}</span><button type="button" data-inc="${i}" aria-label="Una in più" ${c.qty >= max ? 'disabled' : ''}>+</button></span></div>`;
+  }).join('');
+  $('cart').querySelectorAll('[data-dec]').forEach((b) => b.addEventListener('click', () => { const c = cart[b.dataset.dec]; c.qty--; if (c.qty <= 0) cart.splice(b.dataset.dec, 1); renderMerch(); }));
+  $('cart').querySelectorAll('[data-inc]').forEach((b) => b.addEventListener('click', () => { cart[b.dataset.inc].qty++; renderMerch(); }));
+  const pieces = cart.reduce((a, c) => a + c.qty, 0);
+  $('sell-details').hidden = !pieces;
+  if (!pieces) return;
+  const sale = mode === 'vendita';
+  $('price-field').hidden = !sale; $('cashier-field').hidden = !sale;
+  if (!$('s-price').value) $('s-price').value = D.prezzo;
+  if (!$('s-cashier').options.length) fillSelect($('s-cashier'), D.people.map((p) => [p, p]), D.me.chi);
+  if (!$('s-event').dataset.init) { fillSelect($('s-event'), evSelectItems(), defaultEventId(), [['', 'Nessun evento']]); $('s-event').dataset.init = '1'; }
+  const price = Number($('s-price').value) || 0;
+  $('sell-total').textContent = sale ? `${pieces} × ${fmt(price)} = ${fmt(pieces * price)}` : `${pieces} in regalo`;
+  $('sell-btn').textContent = sale ? 'Registra vendita' : 'Registra regalo';
+}
+$('s-price').addEventListener('input', renderCart);
+function setMode(m) {
+  mode = m;
+  $('mode-sale').classList.toggle('on', m === 'vendita'); $('mode-gift').classList.toggle('on', m === 'regalo');
+  renderCart();
+}
+$('mode-sale').addEventListener('click', () => setMode('vendita'));
+$('mode-gift').addEventListener('click', () => setMode('regalo'));
+$('sell-btn').addEventListener('click', async () => {
+  if (!cart.length) return;
+  const pieces = cart.reduce((a, c) => a + c.qty, 0);
+  const op = {
+    causale: mode, lines: cart.map((c) => ({ ...c })), prezzo: Number($('s-price').value) || 0,
+    nome: $('s-name').value.trim(), eventoId: $('s-event').value, incassatoDa: $('s-cashier').value,
+    consegnata: $('s-delivered').checked, data: todayStr(),
+  };
+  await run(() => api('gx_merch', { op }), mode === 'vendita' ? `Vendita registrata: ${pieces} maglietta${pieces > 1 ? 'e' : ''}` : 'Regalo registrato', () => {
+    cart = []; $('s-name').value = ''; $('s-delivered').checked = true; $('s-price').value = D.prezzo;
+  });
+});
+
+function renderMerchSummary(s, inStock) {
+  const extra = D.merch.filter((m) => m.causale === 'carico').reduce((a, m) => a + m.qty, 0);
+  const printed = D.merchInfo.prodottiStorico + extra;
+  const sold = -D.merch.filter((m) => m.causale === 'vendita').reduce((a, m) => a + m.qty, 0);
+  const gift = -D.merch.filter((m) => m.causale === 'regalo').reduce((a, m) => a + m.qty, 0);
+  const k = [
+    ['Stampate in tutto', printed, ''],
+    ['In magazzino', inStock, ''],
+    ['Uscite in tutto', printed - inStock, 'vendute + regalate'],
+  ];
+  if (D.perms.cassaRead) {
+    const mm = D.movimenti.filter((m) => m.categoria === 'Merch');
+    const inc = mm.filter((m) => m.importo > 0).reduce((a, m) => a + m.importo, 0);
+    const cost = -mm.filter((m) => m.importo < 0).reduce((a, m) => a + m.importo, 0);
+    k.push(['Incasso merch', fmt(inc), 'dall\'inizio'], ['Costo stampe', fmt(cost), ''], ['Guadagno merch', fmtSigned(Math.round((inc - cost) * 100) / 100), 'incasso − costo stampe']);
+    k.push(['Valore magazzino', fmt(inStock * D.prezzo), `${inStock} × ${fmt(D.prezzo)}`]);
+  }
+  k.push(['Vendute da qui', sold, 'registrate dal sito'], ['Regalate da qui', gift, 'registrate dal sito']);
+  $('merch-kpis').innerHTML = k.map(([l, v, sub]) => `<div class="kpi"><div class="kpi-label">${l}</div><div class="kpi-val num">${v}</div>${sub ? `<div class="kpi-sub">${sub}</div>` : ''}</div>`).join('');
+  $('merch-note').textContent = D.merchInfo.nota;
+
+  // per evento
+  const byEv = {};
+  D.merch.filter((m) => m.causale === 'vendita' || m.causale === 'regalo').forEach((m) => {
+    const k2 = m.eventoId || '';
+    const r = byEv[k2] || (byEv[k2] = { v: 0, r: 0 });
+    if (m.causale === 'vendita') r.v -= m.qty; else r.r -= m.qty;
+  });
+  const evs = evById();
+  const rows = Object.entries(byEv).sort((a, b) => ((evs[b[0]] || {}).data || '').localeCompare((evs[a[0]] || {}).data || ''));
+  $('merch-events').innerHTML = rows.length ? `<div class="h2" style="margin-bottom:0.5rem">Per evento</div>` + rows.map(([id, r]) =>
+    `<div class="row"><span class="row-title">${id ? esc(evLabel(evs[id])) : 'Senza evento'}</span><span class="row-amt num">${r.v} vend. · ${r.r} reg.</span></div>`).join('') : '';
+}
+
+function renderMerchLog() {
+  const evs = evById();
+  const ops = [...D.merch].filter((m) => m.causale !== 'giacenza').sort((a, b) => (b.creatoIl || '').localeCompare(a.creatoIl || '') || b.data.localeCompare(a.data)).slice(0, 30);
+  const label = { vendita: 'Vendita', regalo: 'Regalo', carico: 'Stampa', rettifica: 'Rettifica' };
+  $('merch-log').innerHTML = ops.length ? ops.map((m) => `<div class="row"><div>
+      <div class="row-title">${label[m.causale] || m.causale}: ${Math.abs(m.qty)}× ${esc(m.tipo)} ${esc(m.taglia)}${m.nome ? ' · ' + esc(m.nome) : ''}</div>
+      <div class="row-meta"><span>${fmtDate(m.data)}</span>${m.prezzo ? `<span>${fmt(m.prezzo)} cad.</span>` : ''}${m.incassatoDa ? `<span>soldi a ${esc(m.incassatoDa)}</span>` : ''}${evs[m.eventoId] ? `<span>${esc(evs[m.eventoId].nome)}</span>` : ''}<span>da ${esc(m.creatoDa)}</span></div></div>
+      ${D.perms.merchAdmin ? `<button type="button" class="btn btn-ghost btn-sm" data-undo="${esc(m.id)}">Annulla</button>` : '<span></span>'}</div>`).join('')
+    : '<div class="empty">Ancora nessuna operazione registrata dal sito. La giacenza di partenza è quella dell\'Excel.</div>';
+  $('merch-log').querySelectorAll('[data-undo]').forEach((b) => b.addEventListener('click', async () => {
+    if (b.dataset.confirm !== '1') { b.dataset.confirm = '1'; b.textContent = 'Conferma'; setTimeout(() => { b.dataset.confirm = ''; b.textContent = 'Annulla'; }, 4000); return; }
+    await run(() => api('gx_delete_merch', { id: b.dataset.undo }), 'Operazione annullata');
+  }));
+}
+
+// stampa / rettifica
+let stMode = 'carico', stTipo = 'Logo';
+function renderStockSheet() {
+  $('st-load').classList.toggle('on', stMode === 'carico'); $('st-fix').classList.toggle('on', stMode === 'rettifica');
+  $('st-help').textContent = stMode === 'carico'
+    ? 'Aggiunge magliette al magazzino. Se la stampa è costata qualcosa, il costo entra in cassa come uscita.'
+    : 'Corregge la giacenza se il conteggio non torna: metti un numero positivo per aggiungere, negativo per togliere.';
+  $('st-cost-row').hidden = stMode !== 'carico';
+  $('st-tipo').innerHTML = D.tipi.map((t) => `<button type="button" data-t="${t}" class="${t === stTipo ? 'on' : ''}">${t}</button>`).join('');
+  $('st-tipo').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { stTipo = b.dataset.t; renderStockSheet(); }));
+}
+$('new-stock').addEventListener('click', () => {
+  stMode = 'carico';
+  $('st-sizes').innerHTML = D.taglie.map((t) => `<div class="field"><label for="st-q-${t}">${t}</label><input id="st-q-${t}" data-q="${t}" type="number" inputmode="numeric" step="1" value="0"/></div>`).join('');
+  fillSelect($('st-paid'), D.people.map((p) => [p, p]), D.me.chi);
+  $('st-cost').value = 0; $('st-note').value = '';
+  renderStockSheet();
+  $('stock-sheet').hidden = false;
+});
+$('st-load').addEventListener('click', () => { stMode = 'carico'; renderStockSheet(); });
+$('st-fix').addEventListener('click', () => { stMode = 'rettifica'; renderStockSheet(); });
+$('stock-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const lines = [...document.querySelectorAll('[data-q]')].map((i) => ({ tipo: stTipo, taglia: i.dataset.q, qty: Math.round(Number(i.value) || 0) })).filter((l) => l.qty !== 0);
+  if (!lines.length) { toast('Inserisci almeno una quantità.', true); return; }
+  if (stMode === 'carico' && lines.some((l) => l.qty < 0)) { toast('Per una stampa le quantità devono essere positive.', true); return; }
+  await run(() => api('gx_merch', { op: { causale: stMode, lines, costo: Number($('st-cost').value) || 0, pagatoDa: $('st-paid').value, nota: $('st-note').value.trim(), data: todayStr() } }),
+    stMode === 'carico' ? 'Stampa registrata' : 'Rettifica registrata', () => { $('stock-sheet').hidden = true; });
+});
+
+// ── esecuzione operazioni ──
+async function run(fn, okMsg, after) {
+  if (busy) return;
+  busy = true; setSync('Salvataggio…');
+  document.querySelectorAll('.btn-gold').forEach((b) => b.disabled = true);
+  try {
+    const d = await fn();
+    if (after) after();
+    setData(d);
+    toast(okMsg);
+  } catch (e) {
+    if (e.code === 'auth') { clearAll(); creds = null; D = null; showLogin('Sessione scaduta: rientra.'); return; }
+    toast(errMsg(e), true);
+    if (e.code === 'stock') refresh();
+  } finally {
+    busy = false; setSync('');
+    document.querySelectorAll('.btn-gold').forEach((b) => b.disabled = false);
+  }
+}
+
+async function refresh() {
+  setSync('Aggiornamento…');
+  try { setData(await api('gx_load')); $('load-error').hidden = true; }
+  catch (e) {
+    if (e.code === 'auth') { clearAll(); creds = null; D = null; showLogin('Email o password errati.'); return; }
+    if (D) { setSync('Offline · riprovo…'); setTimeout(refresh, 10000); }
+    else { showLogin('Non riesco a contattare il server. Riprova.'); }
+    return;
+  }
+  setSync('');
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && creds && D && !busy) refresh(); });
+
+// ── avvio ──
+const saved = loadLogin();
+if (saved && saved.email && saved.pass) {
+  creds = saved;
+  $('inp-user').value = saved.email;
+  let cache = null;
+  try { cache = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch (e) {}
+  if (cache && cache.email === saved.email && cache.d) { D = cache.d; render(); openApp(); }
+  refresh().then(() => { if (D && $('app').hidden && creds) openApp(); });
+} else {
+  document.documentElement.classList.remove('auto-login');
+}
+</script>
+</body>
+</html>

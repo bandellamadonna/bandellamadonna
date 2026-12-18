@@ -76,17 +76,17 @@ header{display:flex;align-items:center;justify-content:space-between;padding:1re
 
 /* progress */
 .progress-section h3{font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--gray);margin-bottom:1rem}
-.member-row{display:flex;align-items:center;gap:0.9rem;margin-bottom:0.7rem}
-.member-name{font-size:0.82rem;width:140px;flex-shrink:0}
+.member-row{display:grid;grid-template-columns:130px minmax(0,1fr) 42px 96px;align-items:center;column-gap:0.9rem;margin-bottom:0.7rem}
+.member-name{font-size:0.82rem;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .progress-bar-wrap{flex:1;height:6px;background:rgba(255,255,255,0.07);border-radius:3px;overflow:hidden}
 .progress-bar-fill{height:100%;background:var(--gold);border-radius:3px;transition:width 0.4s}
-.progress-pct{font-size:0.72rem;color:var(--gray);width:36px;text-align:right;flex-shrink:0;font-variant-numeric:tabular-nums}
+.progress-pct{font-size:0.72rem;color:var(--gray);text-align:right;font-variant-numeric:tabular-nums}
 .global-bar-wrap{margin-top:1.2rem;padding-top:1.2rem;border-top:1px solid var(--border)}
 .global-label{font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--gray);margin-bottom:0.5rem}
 .global-bar-outer{height:8px;background:rgba(255,255,255,0.07);border-radius:4px;overflow:hidden}
 .global-bar-fill{height:100%;background:linear-gradient(90deg,var(--gold),#e8c86a);border-radius:4px;transition:width 0.4s}
 .global-pct-label{font-size:0.8rem;color:var(--gold);margin-top:0.4rem;font-weight:600;font-variant-numeric:tabular-nums}
-.completion-badge{font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase;padding:0.2rem 0.6rem;border:1px solid;font-weight:600;flex-shrink:0;font-variant-numeric:tabular-nums}
+.completion-badge{font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase;padding:0.2rem 0.4rem;border:1px solid;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
 .badge-done{color:var(--green);border-color:var(--green);background:rgba(76,175,125,0.1)}
 .badge-partial{color:var(--gold);border-color:var(--gold-dim);background:rgba(201,168,76,0.07)}
 .badge-none{color:var(--gray);border-color:var(--border)}
@@ -163,7 +163,9 @@ details.rules-details .rules{margin:0.8rem 0 0;max-width:none}
 .error-banner{background:rgba(224,82,82,0.12);border:1px solid var(--red);color:var(--red);padding:0.8rem 1rem;font-size:0.82rem;margin-bottom:1rem;line-height:1.5}
 
 @media(max-width:520px){
-  .member-name{width:100px;font-size:0.76rem}
+  .member-row{grid-template-columns:78px minmax(0,1fr) 38px 84px;column-gap:0.6rem}
+  .member-name{font-size:0.76rem}
+  .completion-badge{font-size:0.58rem;letter-spacing:0.06em}
   .song-card{gap:0.6rem}
   .star-btn{width:30px;height:30px;font-size:1.05rem}
 }
@@ -184,7 +186,7 @@ details.rules-details .rules{margin:0.8rem 0 0;max-width:none}
     <button class="btn btn-gold" id="login-btn" type="submit">Entra</button>
     <div class="login-error" id="login-error" role="alert"></div>
   </form>
-  <a href="index.html" class="back-site">← Torna al sito</a>
+  <a href="backstage.html" class="back-site">← Backstage</a>
 </div>
 
 <!-- APP -->
@@ -196,7 +198,7 @@ details.rules-details .rules{margin:0.8rem 0 0;max-width:none}
       <span class="sync-pill" id="sync-pill" aria-live="polite" hidden><span class="sync-dot"></span><span id="sync-text">Aggiornamento…</span></span>
     </div>
     <div class="header-right">
-      <a href="index.html" class="btn btn-outline" style="font-size:0.65rem;padding:0.5rem 1rem;text-decoration:none">← Sito</a>
+      <a href="backstage.html" class="btn btn-outline" style="font-size:0.65rem;padding:0.5rem 1rem;text-decoration:none">← Backstage</a>
       <button class="btn btn-outline" id="logout-btn" type="button" style="font-size:0.65rem;padding:0.5rem 1rem">Esci</button>
     </div>
   </header>
@@ -417,6 +419,10 @@ async function tryLogin(creds, silent) {
       me = null; synced = false; unsynced = {};
       setSyncing('');
       showLoginScreen('Email o password errati.');
+    } else if (e.code === 'no_vote') {
+      me = null; synced = false; unsynced = {};
+      setSyncing('');
+      showLoginScreen('Questo account non partecipa alla votazione: torna al Backstage.');
     } else if (appOpen) {
       // la pagina resta com'è; riprova da sola tra 10 secondi
       setSyncing('Offline · riprovo…');

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="robots" content="noindex, nofollow"/>
+<title>BDM · Backstage</title>
+<link rel="icon" type="image/png" href="images/favicon.png"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Bebas+Neue&display=swap" rel="stylesheet"/>
+<script>
+  try { if (localStorage.getItem('bdm_voto_login')) document.documentElement.classList.add('auto-login'); } catch (e) {}
+</script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{color-scheme:dark;--black:#0d0d0d;--card:#1a1a1a;--border:rgba(255,255,255,0.09);--border2:rgba(255,255,255,0.18);--off-white:#f0f0ee;--gray:#9a9a96;--gold:#c9a84c;--red:#e86a6a}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--black);color:var(--off-white);min-height:100vh}
+button,input{font-family:inherit;font-size:inherit;color:inherit}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+.auto-login #login-screen{display:none!important}
+#login-screen,#app{display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:3rem 16px}
+#login-screen{justify-content:center}
+.logo{width:min(300px,70vw);height:auto;display:block}
+.sub{font-size:0.72rem;letter-spacing:0.3em;color:var(--gray);text-transform:uppercase;margin:1.2rem 0 2.2rem;text-align:center}
+.login-box{background:var(--card);border:1px solid var(--border);padding:2rem;width:100%;max-width:360px;display:flex;flex-direction:column;gap:0.4rem}
+.login-box label{font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--gray)}
+.login-box input{background:#111;border:1px solid var(--border);padding:0.7rem 0.9rem;margin-bottom:0.8rem;outline:none}
+.login-box input:focus{border-color:var(--gold)}
+.btn{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid transparent;letter-spacing:0.12em;text-transform:uppercase;font-size:0.72rem;font-weight:700;padding:0.8rem 1.2rem;min-height:44px;text-decoration:none}
+.btn-gold{background:var(--gold);color:#111}
+.btn-outline{background:transparent;border-color:var(--border2);color:var(--off-white)}
+.err{color:var(--red);font-size:0.82rem;min-height:1.2em;margin-top:0.5rem}
+.back{margin-top:1.6rem;font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--gray);text-decoration:none}
+.hello{font-family:'Bebas Neue',sans-serif;font-size:2.4rem;letter-spacing:0.08em;margin-bottom:1.4rem;text-align:center}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0.9rem;width:100%;max-width:640px}
+.tile{display:flex;flex-direction:column;gap:0.5rem;background:var(--card);border:1px solid var(--border);padding:1.4rem 1.3rem;text-decoration:none;color:var(--off-white);transition:border-color 0.15s}
+.tile:hover{border-color:var(--gold)}
+.tile-k{font-size:0.66rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.tile-t{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:0.05em;line-height:1}
+.tile-d{font-size:0.84rem;color:var(--gray);line-height:1.45}
+.foot{display:flex;gap:0.6rem;margin-top:2rem;flex-wrap:wrap;justify-content:center}
+</style>
+</head>
+<body>
+<div id="login-screen">
+  <img src="images/Sticker_orizzontale.png" alt="Bandellamadonna" class="logo"/>
+  <p class="sub">Backstage · area riservata</p>
+  <form class="login-box" id="login-form">
+    <label for="u">Email</label><input id="u" type="email" autocomplete="username" required/>
+    <label for="p">Password</label><input id="p" type="password" autocomplete="current-password" required/>
+    <button class="btn btn-gold" id="go" type="submit">Entra</button>
+    <div class="err" id="err" role="alert"></div>
+  </form>
+  <a href="index.html" class="back">← Torna al sito</a>
+</div>
+
+<div id="app" hidden>
+  <img src="images/Sticker_orizzontale.png" alt="Bandellamadonna" class="logo"/>
+  <p class="sub">Backstage</p>
+  <h1 class="hello" id="hello">Ciao</h1>
+  <div class="tiles">
+    <a class="tile" href="voto.html" id="t-vote" hidden>
+      <span class="tile-k">Band</span><span class="tile-t">Votazione pezzi</span>
+      <span class="tile-d">Dai un voto da 0 a 5 alle canzoni nuove e guarda i progressi.</span>
+    </a>
+    <a class="tile" href="gestione.html" id="t-cash" hidden>
+      <span class="tile-k">Soldi</span><span class="tile-t">Cassa & Merch</span>
+      <span class="tile-d">Entrate e uscite, bilancio per evento, magliette rimaste e vendite.</span>
+    </a>
+    <a class="tile" href="gestione.html" id="t-merch" hidden>
+      <span class="tile-k">Banchetto</span><span class="tile-t">Merch</span>
+      <span class="tile-d">Magliette rimaste per taglia, vendite, regali e consegne.</span>
+    </a>
+  </div>
+  <div class="foot">
+    <a href="index.html" class="btn btn-outline">← Sito</a>
+    <button class="btn btn-outline" id="out" type="button">Esci</button>
+  </div>
+</div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbzfgUtXqEsqT1WJbnZ0J7Wfbhu3Ic-VkFya-qn7XYZlpU8wK5cxXgrsCC2x0u0UK_Q3/exec';
+const LOGIN_KEY = 'bdm_voto_login', WHO_KEY = 'bdm_backstage_who';
+const $ = (id) => document.getElementById(id);
+
+async function whoami(c) {
+  let d;
+  try {
+    const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'whoami', email: c.email, password: c.pass }) });
+    d = await r.json();
+  } catch (e) { throw { code: 'network' }; }
+  if (!d.ok) throw { code: d.error };
+  return d;
+}
+function show(w) {
+  document.documentElement.classList.remove('auto-login');
+  $('login-screen').hidden = true; $('app').hidden = false;
+  $('hello').textContent = 'Ciao ' + w.name;
+  $('t-vote').hidden = !w.perms.vote;
+  $('t-cash').hidden = !w.perms.cassaRead;
+  $('t-merch').hidden = w.perms.cassaRead || !w.perms.merch;
+}
+function showLogin(msg) {
+  document.documentElement.classList.remove('auto-login');
+  $('app').hidden = true; $('login-screen').hidden = false; $('err').textContent = msg || '';
+}
+function clearAll() { try { ['bdm_voto_login', 'bdm_voto_cache', 'bdm_gx_cache', WHO_KEY].forEach((k) => localStorage.removeItem(k)); } catch (e) {} }
+
+$('login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const c = { email: $('u').value.trim().toLowerCase(), pass: $('p').value };
+  $('go').disabled = true; $('go').textContent = 'Accesso…';
+  try {
+    const w = await whoami(c);
+    try { localStorage.setItem(LOGIN_KEY, JSON.stringify(c)); localStorage.setItem(WHO_KEY, JSON.stringify({ email: c.email, w })); } catch (e2) {}
+    show(w);
+  } catch (err) {
+    showLogin(err.code === 'auth' ? 'Email o password errati.' : 'Non riesco a contattare il server. Riprova.');
+  } finally { $('go').disabled = false; $('go').textContent = 'Entra'; }
+});
+$('out').addEventListener('click', () => { clearAll(); $('p').value = ''; showLogin(''); });
+
+let saved = null;
+try { saved = JSON.parse(localStorage.getItem(LOGIN_KEY) || 'null'); } catch (e) {}
+if (saved && saved.email && saved.pass) {
+  $('u').value = saved.email;
+  let cached = null;
+  try { cached = JSON.parse(localStorage.getItem(WHO_KEY) || 'null'); } catch (e) {}
+  if (cached && cached.email === saved.email) show(cached.w);
+  whoami(saved).then((w) => {
+    try { localStorage.setItem(WHO_KEY, JSON.stringify({ email: saved.email, w })); } catch (e) {}
+    show(w);
+  }).catch((err) => {
+    if (err.code === 'auth') { clearAll(); showLogin('Email o password errati.'); }
+    else if (!cached) showLogin('Non riesco a contattare il server. Riprova.');
+  });
+} else {
+  document.documentElement.classList.remove('auto-login');
+}
+</script>
+</body>
+</html>
