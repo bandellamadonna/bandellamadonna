@@ -160,6 +160,15 @@ table.stock tr.tot td{color:var(--gray)}
 .empty{padding:1.2rem 0;color:var(--gray);font-size:0.85rem}
 .error-banner{background:rgba(232,106,106,0.12);border:1px solid var(--red);color:var(--red);padding:0.8rem 1rem;font-size:0.82rem;margin-bottom:1rem}
 
+/* biglietti */
+.tk-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0.8rem;align-items:center;padding:0.7rem 0.2rem;border-bottom:1px solid var(--border)}
+.tk-row.done .row-title{color:var(--gray)}
+.tk-in{min-width:118px}
+.tk-in.on{background:var(--green);color:#111;border-color:var(--green)}
+.stepper.on{border-color:var(--green)}
+.stepper.on span{color:var(--green)}
+.tk-bar{display:flex;gap:0.6rem;align-items:flex-end;flex-wrap:wrap;margin-bottom:1rem}
+.tk-bar .field{flex:1 1 200px}
 @media(max-width:600px){
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
   .kpi.result{grid-column:1 / -1}
@@ -168,6 +177,7 @@ table.stock tr.tot td{color:var(--gray)}
   .filters .field:first-child{grid-column:1 / -1}
   .cat-row{grid-template-columns:110px minmax(0,1fr) 84px}
   .kpi-val{font-size:1.9rem}
+  .tab{padding:0.8rem 0.5rem;letter-spacing:0.05em;flex:1 1 auto;font-size:0.68rem}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -204,6 +214,7 @@ table.stock tr.tot td{color:var(--gray)}
     <button class="tab" data-tab="riepilogo" id="tab-riepilogo" type="button">Riepilogo</button>
     <button class="tab" data-tab="movimenti" id="tab-movimenti" type="button">Movimenti</button>
     <button class="tab" data-tab="merch" id="tab-merch" type="button">Merch</button>
+    <button class="tab" data-tab="biglietti" id="tab-biglietti" type="button">Biglietti</button>
   </nav>
 
   <div id="load-error" class="error-banner" hidden></div>
@@ -317,6 +328,22 @@ table.stock tr.tot td{color:var(--gray)}
       </div>
       <div class="list" id="merch-log"></div>
     </div>
+  </section>
+  <!-- BIGLIETTI -->
+  <section id="panel-biglietti" hidden>
+    <div class="section-head">
+      <span class="h2" id="tk-title">Biglietti online</span>
+      <button class="btn btn-outline btn-sm" type="button" id="tk-refresh">Aggiorna da Stripe</button>
+    </div>
+    <div id="tk-error" class="error-banner" hidden></div>
+    <div class="kpis" id="tk-kpis"></div>
+    <p class="note" id="tk-upd" style="margin:0.6rem 0 1.2rem"></p>
+    <div class="tk-bar">
+      <div class="field" id="tk-ev-field" hidden><label for="tk-ev">Evento</label><select id="tk-ev"></select></div>
+      <div class="field"><label for="tk-q">Cerca nome</label><input id="tk-q" type="search" placeholder="es. Rossi"/></div>
+    </div>
+    <div class="list" id="tk-list"><div class="empty">Carico la lista da Stripe…</div></div>
+    <p class="note" style="margin-top:1rem">Qui ci sono solo i biglietti comprati online. Chi paga alla porta non compare. La spunta "Entrato" la vedono tutti quelli che usano il Backstage, così si può fare la porta in due.</p>
   </section>
 </div>
 
@@ -458,16 +485,18 @@ function openApp() {
   document.documentElement.classList.remove('auto-login');
   $('login-screen').hidden = true; $('app').hidden = false;
   let t = tab; try { t = sessionStorage.getItem(TAB_KEY) || tab; } catch (e) {}
-  if (!D.perms.cassaRead) t = 'merch';
+  if (location.hash === '#biglietti') t = 'biglietti';
+  if (!D.perms.cassaRead && t !== 'biglietti') t = 'merch';
   showTab(t);
 }
 
 // ── tabs ──
 document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
 function showTab(t) {
-  if (D && !D.perms.cassaRead) t = 'merch';
+  if (D && !D.perms.cassaRead && t !== 'biglietti') t = 'merch';
   tab = t; try { sessionStorage.setItem(TAB_KEY, t); } catch (e) {}
-  ['riepilogo', 'movimenti', 'merch'].forEach((x) => { $('panel-' + x).hidden = x !== t; $('tab-' + x).classList.toggle('active', x === t); });
+  ['riepilogo', 'movimenti', 'merch', 'biglietti'].forEach((x) => { $('panel-' + x).hidden = x !== t; $('tab-' + x).classList.toggle('active', x === t); });
+  if (t === 'biglietti') loadTickets(false);
   window.scrollTo(0, 0);
 }
 
@@ -821,6 +850,81 @@ $('stock-form').addEventListener('submit', async (e) => {
     stMode === 'carico' ? 'Stampa registrata' : 'Rettifica registrata', () => { $('stock-sheet').hidden = true; });
 });
 
+// ── BIGLIETTI ──
+let TK = null, tkLoading = false, tkEvent = '';
+// mode: false = usa i dati già scaricati se recenti · 'poll' = rilegge (Stripe al massimo 1 min fa) · true = forza Stripe
+async function loadTickets(mode) {
+  if (tkLoading || !creds) return;
+  const force = mode === true;
+  if (TK && !mode && Date.now() - TK._at < 45000) { renderTickets(); return; }
+  tkLoading = true; $('tk-refresh').disabled = true; $('tk-refresh').textContent = 'Carico…';
+  try {
+    const d = await api('tk_list', { eventoId: tkEvent, force });
+    d._at = Date.now(); TK = d; tkEvent = d.eventoId;
+    $('tk-error').hidden = true;
+    renderTickets();
+  } catch (e) {
+    if (e.code === 'auth') { clearAll(); creds = null; D = null; showLogin('Sessione scaduta: rientra.'); return; }
+    const msg = {
+      stripe_not_configured: 'La lista non è ancora collegata a Stripe: manca la chiave nelle impostazioni dello script. Avvisa Mirco.',
+      stripe_key: 'Stripe ha rifiutato la chiave (scaduta o senza permessi). Avvisa Mirco.',
+      stripe_link: 'Non trovo su Stripe il link di vendita dei biglietti. Avvisa Mirco.',
+      network: 'Connessione assente o lenta: non riesco a scaricare la lista.',
+    }[e.code] || ('Errore nel leggere i biglietti da Stripe' + (e.message ? ': ' + e.message : '.'));
+    $('tk-error').textContent = msg; $('tk-error').hidden = false;
+    if (!TK) $('tk-list').innerHTML = '';
+  } finally { tkLoading = false; $('tk-refresh').disabled = false; $('tk-refresh').textContent = 'Aggiorna da Stripe'; }
+}
+$('tk-refresh').addEventListener('click', () => loadTickets(true));
+$('tk-q').addEventListener('input', renderTickets);
+$('tk-ev').addEventListener('change', () => { tkEvent = $('tk-ev').value; TK = null; loadTickets(false); });
+
+function renderTickets() {
+  if (!TK) return;
+  const evs = D ? evById() : {};
+  const ev = evs[TK.eventoId];
+  $('tk-title').textContent = 'Biglietti online' + (ev ? ' · ' + ev.nome + ' ' + fmtDate(ev.data) : '');
+  $('tk-ev-field').hidden = TK.eventi.length < 2;
+  fillSelect($('tk-ev'), TK.eventi.map((id) => [id, evs[id] ? evLabel(evs[id]) : id]), TK.eventoId);
+  const all = TK.tickets;
+  const sold = all.reduce((a, t) => a + t.qty, 0);
+  const inside = all.reduce((a, t) => a + t.entrati, 0);
+  const k = [['Venduti online', sold, `${all.length} acquist${all.length === 1 ? 'o' : 'i'}`], ['Entrati', `${inside} / ${sold}`, sold - inside > 0 ? `mancano ${sold - inside}` : 'tutti dentro']];
+  if (all.length && all[0].importo !== undefined) k.push(['Incasso lordo', fmt(all.reduce((a, t) => a + (t.importo || 0), 0)), 'prima delle commissioni Stripe']);
+  $('tk-kpis').innerHTML = k.map(([l, v, sub]) => `<div class="kpi"><div class="kpi-label">${l}</div><div class="kpi-val num">${v}</div><div class="kpi-sub">${sub}</div></div>`).join('');
+  const upd = new Date(TK.aggiornato);
+  $('tk-upd').textContent = 'Dati Stripe aggiornati alle ' + upd.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) + '.';
+  const q = $('tk-q').value.trim().toLowerCase();
+  const list = all.filter((t) => !q || (t.nome + ' ' + (t.email || '')).toLowerCase().includes(q))
+    .sort((a, b) => (a.nome || a.email || '~').localeCompare(b.nome || b.email || '~', 'it', { sensitivity: 'base' }));
+  $('tk-list').innerHTML = list.length ? list.map((t) => {
+    const done = t.entrati >= t.qty;
+    const when = new Date(t.creato * 1000).toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit' });
+    const ctrl = t.qty === 1
+      ? `<button type="button" class="btn btn-outline btn-sm tk-in ${done ? 'on' : ''}" data-tk="${esc(t.id)}" data-n="${done ? 0 : 1}">${done ? '✓ Entrato' : 'Entrato'}</button>`
+      : `<span class="stepper ${done ? 'on' : ''}"><button type="button" data-tk="${esc(t.id)}" data-n="${t.entrati - 1}" ${t.entrati <= 0 ? 'disabled' : ''} aria-label="Uno in meno">−</button><span class="num">${t.entrati}/${t.qty}</span><button type="button" data-tk="${esc(t.id)}" data-n="${t.entrati + 1}" ${done ? 'disabled' : ''} aria-label="Uno in più">+</button></span>`;
+    return `<div class="tk-row ${done ? 'done' : ''}"><div>
+      <div class="row-title">${esc(t.nome || t.email || 'Senza nome')}${t.qty > 1 ? ` <span class="chip">${t.qty} biglietti</span>` : ''}</div>
+      <div class="row-meta"><span>comprato il ${when}</span>${t.email && t.nome ? `<span>${esc(t.email)}</span>` : ''}</div></div>${ctrl}</div>`;
+  }).join('') : `<div class="empty">${all.length ? 'Nessun nome trovato.' : 'Nessun biglietto venduto online per ora.'}</div>`;
+  $('tk-list').querySelectorAll('[data-tk]').forEach((b) => b.addEventListener('click', () => checkin(b.dataset.tk, Number(b.dataset.n))));
+}
+
+async function checkin(id, n) {
+  const t = TK && TK.tickets.find((x) => x.id === id);
+  if (!t) return;
+  const prev = t.entrati;
+  t.entrati = Math.max(0, Math.min(t.qty, n));
+  renderTickets();
+  try {
+    const d = await api('tk_checkin', { eventoId: TK.eventoId, id, n: t.entrati, nome: t.nome || t.email || '' });
+    t.entrati = d.entrati; renderTickets();
+  } catch (e) {
+    t.entrati = prev; renderTickets();
+    toast(e.code === 'network' ? 'Connessione assente: spunta non salvata, riprova.' : 'Spunta non salvata, riprova.', true);
+  }
+}
+
 // ── esecuzione operazioni ──
 async function run(fn, okMsg, after) {
   if (busy) return;
@@ -852,7 +956,13 @@ async function refresh() {
   }
   setSync('');
 }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && creds && D && !busy) refresh(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || !creds || !D || busy) return;
+  refresh();
+  if (tab === 'biglietti') loadTickets('poll');
+});
+// alla porta: la lista si aggiorna da sola ogni minuto (spunte degli altri + nuovi acquisti)
+setInterval(() => { if (document.visibilityState === 'visible' && creds && D && tab === 'biglietti' && !tkLoading) loadTickets('poll'); }, 60000);
 
 // ── avvio ──
 const saved = loadLogin();
