@@ -443,6 +443,7 @@ function errMsg(e) {
   if (e.code === 'network') return 'Connessione assente o lenta: niente è stato salvato. Riprova.';
   if (e.code === 'stock') return 'Non ci sono abbastanza magliette: ' + (e.message || '');
   if (e.code === 'forbidden') return 'Il tuo account non può fare questa operazione.';
+  if (e.code === 'auto') return 'Questo movimento si aggiorna da solo con i dati di Stripe.';
   return 'Errore del server: niente è stato salvato. Riprova o avvisa Mirco.';
 }
 
@@ -603,11 +604,14 @@ function movRow(m) {
   const e = evById()[m.eventoId];
   return `<button type="button" class="row row-btn" data-mov="${esc(m.id)}">
     <div><div class="row-title">${esc(m.descrizione || m.categoria)}</div>
-    <div class="row-meta"><span>${fmtDate(m.data)}</span><span class="chip">${esc(m.categoria)}</span><span>${esc(m.chi)}</span>${e ? `<span>${esc(e.nome)} ${esc(fmtDate(e.data))}</span>` : ''}</div></div>
+    <div class="row-meta"><span>${fmtDate(m.data)}</span><span class="chip">${esc(m.categoria)}</span>${m.id.startsWith('m_stripe_') ? '<span class="chip" style="color:var(--gold);border-color:var(--gold-dim)">Stripe · auto</span>' : ''}<span>${esc(m.chi)}</span>${e ? `<span>${esc(e.nome)} ${esc(fmtDate(e.data))}</span>` : ''}</div></div>
     <span class="row-amt num ${m.categoria === 'Giroconto' ? '' : m.importo >= 0 ? 'pos' : 'neg'}">${fmtSigned(m.importo)}</span></button>`;
 }
 function bindMovRows(root) {
-  root.querySelectorAll('[data-mov]').forEach((b) => b.addEventListener('click', () => { if (D.perms.cassaWrite) openMov(b.dataset.mov); }));
+  root.querySelectorAll('[data-mov]').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.mov.startsWith('m_stripe_')) { toast('Questo movimento si aggiorna da solo con i dati di Stripe.'); return; }
+    if (D.perms.cassaWrite) openMov(b.dataset.mov);
+  }));
 }
 
 // Movimenti
@@ -863,6 +867,12 @@ async function loadTickets(mode) {
     d._at = Date.now(); TK = d; tkEvent = d.eventoId;
     $('tk-error').hidden = true;
     renderTickets();
+    // se la cassa mostra un importo Stripe diverso da quello appena letto, la ricarico
+    if (D && D.movimenti && d.totali) {
+      const want = d.totali.netto !== null ? d.totali.netto : d.totali.lordo;
+      const m = D.movimenti.find((x) => x.id === 'm_stripe_' + d.eventoId);
+      if ((m ? m.importo : 0) !== want && !busy) refresh();
+    }
   } catch (e) {
     if (e.code === 'auth') { clearAll(); creds = null; D = null; showLogin('Sessione scaduta: rientra.'); return; }
     const msg = {
@@ -890,7 +900,11 @@ function renderTickets() {
   const sold = all.reduce((a, t) => a + t.qty, 0);
   const inside = all.reduce((a, t) => a + t.entrati, 0);
   const k = [['Venduti online', sold, `${all.length} acquist${all.length === 1 ? 'o' : 'i'}`], ['Entrati', `${inside} / ${sold}`, sold - inside > 0 ? `mancano ${sold - inside}` : 'tutti dentro']];
-  if (all.length && all[0].importo !== undefined) k.push(['Incasso lordo', fmt(all.reduce((a, t) => a + (t.importo || 0), 0)), 'prima delle commissioni Stripe']);
+  const T = TK.totali;
+  if (T) {
+    if (T.netto !== null) k.push(['Incasso netto', fmt(T.netto), `lordo ${fmt(T.lordo)} − commissioni ${fmt(T.commissioni)}`]);
+    else k.push(['Incasso lordo', fmt(T.lordo), 'commissioni Stripe non lette']);
+  }
   $('tk-kpis').innerHTML = k.map(([l, v, sub]) => `<div class="kpi"><div class="kpi-label">${l}</div><div class="kpi-val num">${v}</div><div class="kpi-sub">${sub}</div></div>`).join('');
   const upd = new Date(TK.aggiornato);
   $('tk-upd').textContent = 'Dati Stripe aggiornati alle ' + upd.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) + '.';
